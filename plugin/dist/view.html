@@ -199,7 +199,7 @@
         <svg id="edges" aria-hidden="true"></svg>
       </div>
     </div>
-    <div id="legend" class="legend"></div>
+    <div id="legend" class="legend" role="group" aria-label="Diagram legend" tabindex="-1"></div>
   </div>
   <aside id="side" tabindex="-1" aria-label="Overlaps, decisions and notes"></aside>
 </main>
@@ -608,7 +608,16 @@ function renderLegend() {
   ];
   const more = [];
   if (state.hidden > 0) more.push(`${state.hidden} more not shown`);
-  if (focus.length) more.push(h('button', { onclick: () => { focus = []; poll(); } }, `Remove ${focus.length} added by hand`));
+  if (focus.length) more.push(h('button', {
+    'data-key': 'remove-added',
+    onclick: () => {
+      $('legend').focus({ preventScroll: true });
+      focus = [];
+      // A file now being edited stays in the picture, so the next poll may not redraw it.
+      renderLegend();
+      poll();
+    },
+  }, `Remove ${focus.length} added by hand`));
   if (more.length) legend.push(h('span', { class: 'more' }, ...more));
   $('legend').replaceChildren(...legend);
 }
