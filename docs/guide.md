@@ -279,7 +279,7 @@ To play the two people yourself on one machine, run `node scripts/live-world.mjs
 
 Leave it running. Ctrl-C stops the relay and the clones' daemons, and deletes the repository and its clones. The `co-op` folder you cloned stays: delete it yourself.
 
-Each command starts a real Claude Code session on your account. They set variables the way `sh` does, which PowerShell and cmd do not accept: on Windows, paste them into Git Bash (not tried yet).
+Each command starts a real Claude Code session on your account. They set variables the way `sh` does, and on Windows the script prints them for PowerShell instead: paste them there, not into `cmd`.
 
 The commands that start Claude Code use the plugin of the clone you ran the script in, through `--plugin-dir`. Their settings come from environment variables, which win over an installed plugin's options.
 
@@ -1236,6 +1236,7 @@ Any repository works, because co-op tries real git merges on whole files. How mu
 - It follows the `baseUrl` and `paths` of the nearest `tsconfig.json` or `jsconfig.json` above the file, with the configs it `extends` by a relative path. A path there that starts with `${configDir}` begins at the folder of that nearest config. When it has neither, those of the first config beside it that it `references` (`./tsconfig.app.json`).
 - After those, it looks for a package of the repository by its name (`@acme/ui`, from any `package.json` below the root). The import leads to the file its `exports`, `types` or `main` name. When that file is built and not in git, it leads to the package's `src/index` or `index`.
 - `@acme/ui/button` leads also to `button` in the package's folder or in its `src/`.
+- A name that starts with a `#` (`#lib/money`) leads to the file that `imports` names in the nearest `package.json` above the file, the one in the root included.
 
 **Python**
 
@@ -1596,7 +1597,7 @@ It prints each file it writes:
 
 #### Changing, updating or removing it
 
-Run `install` again to change an option, or from a newer `coop-server.cjs` to update the relay. The options you do not give stay as they were, and the database is kept.
+Run `install` again to change an option, or from a newer `coop-server.cjs` to update the relay. The options you do not give stay as they were, and the database is kept. To see which version a relay is, run `node ~/.coop/coop-server.cjs --version`, or read the line `coop-server <version> listening on` in its log, which also has the time it started.
 
 - **To take a certificate away**, give `--tls-cert "" --tls-key ""` and the new address, `--address ws://<relay-host>:7667`. Without it, new invites still say `wss://`.
 - **To change the port** when you had given an `--address`, give that again too, with the new port.
@@ -1647,7 +1648,7 @@ docker compose -f deploy/compose.yml up -d --build
 docker compose -f deploy/compose.yml exec relay coop-server invite maya --repo github.com/acme/shop
 ```
 
-The invite then says `wss://relay.example.com`. The relay itself is not reachable from outside, only through Caddy. Both containers come back after a restart, and the database is in the volume `coop_board`.
+The invite then says `wss://relay.example.com`. The relay itself is not reachable from outside, only through Caddy. Both containers come back after a restart, and the database is in the volume `coop_board`. To see that the relay works: `docker compose -f deploy/compose.yml ps` says `healthy` for it while it answers `/health`, and `caddy` starts only once it does.
 
 - **The log:** `docker compose -f deploy/compose.yml logs relay`. It warns about plain WebSocket all the same, since the relay cannot know that it is behind Caddy.
 - **The image alone:** `docker build -f deploy/Dockerfile -t coop-relay .` makes it. It listens on 7667, keeps its database in `/data`, and lets in only people who were invited.
